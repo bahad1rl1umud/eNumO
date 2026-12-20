@@ -1,0 +1,3 @@
+# Runtime: stdlib only — enumr8 shells out to the external tools below.
+# pytest is optional and only needed for `pytest tests/`.
+pytest>=7.0
