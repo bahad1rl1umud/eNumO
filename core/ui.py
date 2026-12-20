@@ -137,7 +137,7 @@ class ProgressUI:
                 total=total,
                 completed=0,
                 visible=total > 0,
-                description=f"Phase 2 modul/port ({total})",
+                description=f"Phase 2 module/port ({total})",
             )
         except Exception:
             pass

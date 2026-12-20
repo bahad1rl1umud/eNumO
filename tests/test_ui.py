@@ -17,8 +17,8 @@ def test_plain_mode_logs_and_noops():
         ui.begin_pairs(3)
         ui.advance()
         ui.finish_pairs()
-        ui.log("salam")
-    assert "salam" in buf.getvalue()
+        ui.log("hello")
+    assert "hello" in buf.getvalue()
 
 
 def test_rich_mode_renders_status_and_progress():
@@ -33,7 +33,7 @@ def test_rich_mode_renders_status_and_progress():
     ui = ProgressUI(enabled=True, console=console)
     with ui:
         ui.set_status("Phase 1: nmap")
-        ui.log("[*] Phase 2: 2 modul")
+        ui.log("[*] Phase 2: 2 modules")
         ui.begin_pairs(2)
         ui.advance()
         ui.advance()
@@ -41,7 +41,7 @@ def test_rich_mode_renders_status_and_progress():
         ui.set_status("done")
     text = buf.getvalue()
     # log lines are printed by console.print
-    assert "[*] Phase 2: 2 modul" in text
+    assert "[*] Phase 2: 2 modules" in text
     # the final live panel frame (rendered on stop) shows the last status
     assert "done" in text
 

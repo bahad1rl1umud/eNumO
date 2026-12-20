@@ -3,11 +3,11 @@
 [![CI](https://github.com/bahad1rl1umud/enumr8/actions/workflows/ci.yml/badge.svg)](https://github.com/bahad1rl1umud/enumr8/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Yalnız **enumerasiya** edən CLI aləti (authorized pentest üçün): nmap,
-whatweb/ffuf, enum4linux-ng, smbmap, searchsploit və s. üçün wrapper.
-Exploit yoxdur — yalnız kəşf, raw çıxış və hesabat.
+An enumeration-only CLI tool (for authorized pentesting) that wraps nmap,
+whatweb/ffuf, enum4linux-ng, smbmap, searchsploit and friends. No exploitation —
+discovery, raw output capture and reporting only.
 
-## Quraşdırma
+## Installation
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -17,69 +17,74 @@ sudo apt install nmap whatweb nikto ffuf gobuster enum4linux smbmap \
      smbclient exploitdb dnsutils snmp onesixtyone nfs-common rpcbind ldap-utils curl
 ```
 
-Windows-da əsas alətlər (nmap, curl, dig) PATH-də olmalıdır; `enum4linux-ng`,
-`searchsploit`, `onesixtyone` adətən yoxdur — tool check bunu xəbərdarlıq kimi
-göstərir və davam edir.
+On Windows the core tools (`nmap`, `curl`, `dig`) must be on `PATH`;
+`enum4linux-ng`, `searchsploit` and `onesixtyone` are usually missing — the
+tool check reports them as a warning and continues.
 
-## İstifadə
+## Usage
 
 ```bash
 python main.py -t 10.10.10.1 --yes -v
 python main.py -f targets.txt --threads 5 --wordlist /path/words.txt --only http smb
 python main.py -t 10.10.10.1 --skip http dns --timing T4 --min-rate 3000
-python main.py -t 10.10.10.1 --yes --no-udp          # UDP top-20 skanını keç
-python main.py -t 10.10.10.1 --yes --no-progress     # canlı panel olmadan
+python main.py -t 10.10.10.1 --yes --no-udp          # skip the UDP top-20 scan
+python main.py -t 10.10.10.1 --yes --no-progress     # no live panel
 ```
 
-`Ctrl+C` zamanı toplanmış nəticələr `results/<target>/` altında saxlanılır
-(`findings.json` + `summary.md` + `report.html`), yarımçıq modul nəticələri itmir.
+On `Ctrl+C` the results collected so far are saved under `results/<target>/`
+(`findings.json` + `summary.md` + `report.html`); partial module results are not
+lost.
 
 ## Progress UI (`rich`)
 
-`rich` quraşdırılıbsa və stdout terminaldırsa, skan zamanı canlı panel göstərilir:
+If `rich` is installed and stdout is a terminal, a live panel is shown while
+scanning:
 
-- fırlanan spinner + cari əmr (`phase1-tcp-full: nmap -p- -T3 …`, `http-ffuf: ffuf …`)
-  — hər xarici tool `CommandRunner` hook-u vasitəsilə statusa çıxır;
-- Phase 2 üçün irəliləyiş barı (`Modul/port (N)`, `M/N`);
-- keçən vaxt (`TimeElapsedColumn`).
+- spinning spinner + current command (`phase1-tcp-full: nmap -p- -T3 …`,
+  `http-ffuf: ffuf …`) — every external tool reaches the status line through
+  `CommandRunner` hooks;
+- Phase 2 progress bar (`module/port (N)`, `M/N`);
+- elapsed time (`TimeElapsedColumn`).
 
-Şərtlər: `rich` paketi (`pip install -r requirements.txt`) + terminal. `rich`
-yoxdursa, `--no-progress` verilərsə və ya çıxış pipe/redirect olunarsa, avtomatik
-sadə mətn rejiminə keçir (panel heç bir halda skanı pozmur).
+Requirements: the `rich` package (`pip install -r requirements.txt`) and a
+terminal. If `rich` is missing, `--no-progress` is given, or output is
+piped/redirected, it falls back to plain text automatically (the panel never
+breaks a scan).
 
-## Nəticə strukturu
+## Output layout
 
 ```
 results/<target>/
-├── report.html         # tək fayllı vizual hesabat (inline CSS, dark mode, print)
-├── summary.md          # oxunaqlı hesabat + növbəti manual addımlar
-├── findings.json       # maşın-oxunaqlı: portlar, notlar, searchsploit, əmrlər
-├── commands.log        # hər xarici əmr: timestamp, exit code, duration
-└── scans/              # hər tool-un xam çıxışı (fayl başına bir əmr)
+├── report.html         # single-file visual report (inline CSS, dark mode, print)
+├── summary.md          # readable report + suggested manual next steps
+├── findings.json       # machine-readable: ports, notes, searchsploit, commands
+├── commands.log        # every external command: timestamp, exit code, duration
+└── scans/              # raw output of every tool (one file per command)
 ```
 
-## HTML hesabat (`report.html`)
+## HTML report (`report.html`)
 
-`core/html_report.py` tərəfindən hər hədəf üçün avtomatik yazılır:
+Written automatically per target by `core/html_report.py`:
 
-- **statistika kartları** (açıq portlar, interesting notlar, searchsploit, əmrlər);
-- **open ports** cədvəli (port, protokol, state, servis, versiya);
-- **findings by service** — servis üzrə qruplaşdırılmış notlar, severity badge-ləri ilə;
-- **interesting items**, **searchsploit matches** (`<details>` bloklarında),
-  **suggested next steps**, **commands executed** (exit code / müddət / əmr);
-- tamamilə **self-contained**: xarici CSS/JS/şəkil yoxdur, `file://` ilə açılır;
-- bütün dinamik mətn (banner, title, tool çıxışı, əmr sətri) `html.escape` ilə
-  qaçırılır — uzaq servisdən gələn `<script>` və s. hesabatda işləmir;
-- `prefers-color-scheme: dark` dəstəyi və print stilləri var.
+- **stat cards** (open ports, interesting notes, searchsploit matches, commands);
+- **open ports** table (port, protocol, state, service, version);
+- **findings by service** — notes grouped by service with severity badges;
+- **interesting items**, **searchsploit matches** (in `<details>` blocks),
+  **suggested next steps**, **commands executed** (exit code / duration / command);
+- fully **self-contained**: no external CSS/JS/images, opens via `file://`;
+- all dynamic text (banners, titles, tool output, command lines) is escaped
+  with `html.escape` — `<script>` and friends coming from remote services do
+  not execute in the report;
+- `prefers-color-scheme: dark` support and print styles.
 
-`summary.md`-nin sonunda `report.html`-ə işarə var; hər ikisi `findings.json` və
-`commands.log` ilə eyni qovluqda yaranır.
+`summary.md` ends with a pointer to `report.html`; both are written to the same
+folder as `findings.json` and `commands.log`.
 
-## Yeni modul əlavə etmək
+## Adding a new module
 
-`modules/<x>_module.py` yaradın, `can_handle(port)` və `run(target, port, ctx)`
-implementasiya edin, faylın sonuna `MODULE = <X>Module()` əlavə edin.
-`*_module.py` faylları avtomatik discover olunur — registrasiya lazım deyil.
+Create `modules/<x>_module.py`, implement `can_handle(port)` and
+`run(target, port, ctx)`, and append `MODULE = <X>Module()` at the end of the
+file. `*_module.py` files are discovered automatically — no registration needed.
 
 ```python
 from core.models import Note, PortInfo
@@ -97,55 +102,56 @@ class XModule:
 MODULE = XModule()
 ```
 
-`ctx.runner.run(...)` heç vaxt exception atmır: `RunResult` qaytarır
-(`exit_code`, `stdout`, `stderr`, `timed_out`). Tool yoxdursa `exit_code == 127`.
+`ctx.runner.run(...)` never raises: it returns a `RunResult` (`exit_code`,
+`stdout`, `stderr`, `timed_out`). Missing tool → `exit_code == 127`.
 
-## Testlər
+## Tests
 
 ```bash
-pytest tests/              # pytest varsa (requirements.txt-dən quraşdırılır)
-python tests/run_tests.py  # stdlib-only runner (pytest lazım deyil)
+pytest tests/              # if pytest is installed (from requirements.txt)
+python tests/run_tests.py  # stdlib-only runner (no pytest needed)
 ```
 
-CI (`.github/workflows/ci.yml`) hər push və PR-da Ubuntu + Windows üzərində
-Python 3.12 və 3.13 ilə `pytest` işlədir.
+CI (`.github/workflows/ci.yml`) runs `pytest` on Ubuntu + Windows with
+Python 3.12 and 3.13 on every push and pull request.
 
-## Dizayn qərarları
+## Design decisions
 
-- **Runner** — bütün xarici çağırışlar `subprocess.run(list)`, `shell=True` yoxdur;
-  target/banner mətnindən shell injection mümkün deyil. Hər çağırış loglanır.
-- **Parser** — nmap XML-i `PortInfo`-ya çevirir; fayl yoxdursa/pozuqdursa boş
-  siyahı qaytarır, run-u dayandırmır.
-- **Dispatcher** — hər port üçün `can_handle()` uyğun gələn modullar seçilir;
-  bir modulun xətası digərlərini dayandırmır.
-- **Reporter** — `report.html` + `summary.md` + `findings.json` hər halda (Ctrl+C
-  daxil) `finally`-də yazılır; HTML-də bütün dinamik mətn escape olunur.
+- **Runner** — every external call goes through `subprocess.run(list)`, no
+  `shell=True`; shell injection from target/banner text is not possible. Every
+  call is logged.
+- **Parser** — converts nmap XML into `PortInfo` objects; returns an empty list
+  for missing/corrupt files instead of aborting the run.
+- **Dispatcher** — pairs each port with the modules whose `can_handle()` matches;
+  one failing module does not stop the others.
+- **Reporter** — `report.html` + `summary.md` + `findings.json` are always
+  written in `finally` (including Ctrl+C); all dynamic text is escaped in HTML.
 
-## Limitasiyalar
+## Limitations
 
-- Tool check yalnız `shutil.which` ilə — versiya yoxlanmır.
-- `nikto`, `gobuster`, `feroxbuster` hazırda modulda istifadə olunmur (yalnız
-  check siyahısındadır); `--only` ilə aktivləşdirmək üçün modul yazılmalıdır.
-- CIDR/hostname birbaşa nmap-a ötürülür, tool-level split yoxdur; hər hədəf
-  üçün ayrı `results/` qovluğu yaranır.
-- DNS AXFR yalnız `-t` hostname olduqda cəhd edilir (IP ilə zone adı bilinmir).
-- `searchsploit` nəticələri mətn kimi saxlanılır, JSON parse edilmir.
-- UDP yalnız `--top-ports 20`; tam UDP skanı yoxdur.
-- HTML hesabat tək hədəf üçündür; bir neçə hədəf `-f` ilə verildikdə hər biri
-  öz `results/<target>/report.html`-inə yazılır (birləşmiş indeks yoxdur).
+- Tool check uses `shutil.which` only — versions are not verified.
+- `nikto`, `gobuster`, `feroxbuster` are not used by any module yet (only in the
+  check list); a module must be written to enable them.
+- CIDR/hostname is passed to nmap as-is, no tool-level splitting; each target
+  gets its own `results/` folder.
+- DNS AXFR is attempted only when `-t` is a hostname (the zone name is unknown
+  for a bare IP).
+- `searchsploit` results are stored as text, not parsed as JSON.
+- UDP is limited to `--top-ports 20`; there is no full UDP scan.
+- The HTML report is per-target; with multiple targets via `-f` each gets its
+  own `results/<target>/report.html` (no combined index page).
 
-## Gələcək ideyalar
+## Future ideas
 
-Çox-hədəfli indeks səhifəsi, `--resume` (kəsilmiş scan-ı davam etdirmə),
-CIDR split, TLS/ModSecurity yoxlamaları, nmap NSE template-ləri.
+Multi-target index page, `--resume` (continue an interrupted scan), CIDR
+split, TLS/ModSecurity checks, nmap NSE templates.
 
-## Lisenziya
+## License
 
-MIT — ətraflı: [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
 
-## Hüquqi xəbərdarlıq
+## Legal disclaimer
 
-Bu alət yalnız **icazə verilmiş** sistemlərdə və ya öz laboratoriyanda istifadə
-üçün nəzərdə tutulub. İcazəsiz skan və ya enumerasiya bir çox yurisdiksiyada
-qanunsuzdur. Alətdən istifadəyə görə bütün məsuliyyət istifadəçinin üzərindədir;
-müəllif heç bir məsuliyyət daşımır.
+This tool is intended for use only on **authorized** systems or your own lab.
+Unauthorized scanning or enumeration is illegal in many jurisdictions. You are
+solely responsible for how you use this tool; the author accepts no liability.
