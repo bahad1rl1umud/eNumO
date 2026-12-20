@@ -180,6 +180,22 @@ def test_http_vhost_fuzz_runs_only_with_hostname():
         assert not [m for m, _ in runner_ip.calls if m == "http-vhost-fuzz"]
 
 
+def test_http_whatweb_flags_capture_tech_fingerprint():
+    with tempfile.TemporaryDirectory() as d:
+        wl = os.path.join(d, "words.txt")
+        _write(wl, "admin\n")
+        runner = RecordingRunner(
+            stdout_by_module={"http-whatweb": "http://127.0.0.1:80/ [200 OK] nginx\n"}
+        )
+        notes = HttpModule().run(
+            "127.0.0.1", PortInfo(80, "tcp", "open", "http"),
+            ModuleContext(runner=runner, scans_dir=d, wordlist=wl),
+        )
+    args = next(a for m, a in runner.calls if m == "http-whatweb")
+    assert "-q" not in args and "--color=never" in args
+    assert any(n.kind == "web-tech" and "nginx" in n.detail for n in notes)
+
+
 # -- modules/smb_module.py --------------------------------------------------
 
 def test_smb_uses_target_port_and_detects_unsigned_signing():

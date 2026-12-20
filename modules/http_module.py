@@ -47,7 +47,9 @@ class HttpModule:
         base = f"{scheme}://{target}:{port.port}"
         out: list[Note] = []
 
-        r = runner.run("http-whatweb", ["whatweb", "--no-errors", "-q", base],
+        # -q silences all output in whatweb 0.6.x; --color=never keeps plain text
+        r = runner.run("http-whatweb",
+                       ["whatweb", "--no-errors", "--color=never", base],
                        timeout=120)
         save_output(ctx.scans_dir, f"whatweb_{port.port}.txt", r.output)
         if r.stdout.strip():
