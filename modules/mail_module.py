@@ -33,7 +33,8 @@ class MailModule:
                                ["nmap", "-p", str(port.port), "--script", script,
                                 "-Pn", "-n", target], timeout=300)
             save_output(ctx.scans_dir, f"mail_scripts_{port.port}.txt", r.output)
-            if "users found" in r.stdout.lower() or "Valid users" in r.stdout:
+            low = r.stdout.lower()
+            if "users found" in low or "valid users" in low:
                 out.append(note(self.name, port, "mail-user-enum",
                                 "usernames enumerated via NSE", "interesting"))
         return out

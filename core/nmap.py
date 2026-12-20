@@ -1,4 +1,8 @@
-"""Phase 1: port discovery and service/version detection with nmap."""
+"""Phase 1: port discovery and service/version detection with nmap.
+
+nmap is invoked with ``-oA <base>``, which writes ``<base>.nmap`` (human text),
+``<base>.xml`` (XML, parsed here) and ``<base>.gnmap`` (grepable).
+"""
 from __future__ import annotations
 
 import os
@@ -48,10 +52,12 @@ def run_phase1(
         timeout=SERVICE_TIMEOUT,
     )
 
-    svc_ports = parse_nmap_xml(svc_base + ".nmap") if os.path.exists(svc_base + ".nmap") else []
+    svc_xml = svc_base + ".xml"
+    svc_ports = parse_nmap_xml(svc_xml) if os.path.exists(svc_xml) else []
     if not svc_ports:
-        # -sV output missing (nmap absent or XML not written): fall back to the
-        # bare open-port list so Phase 2 can still match modules by port/service.
+        # XML output missing (nmap absent, timed out or failed): fall back to
+        # the bare open-port list so Phase 2 can still match modules by
+        # port/service, even though product/version strings are lost.
         svc_ports = _guess_services(ports, svc)
 
     if udp:
@@ -62,7 +68,7 @@ def run_phase1(
              "-oA", udp_base, target],
             timeout=UDP_TIMEOUT,
         )
-        svc_ports = _merge_ports(svc_ports, parse_nmap_xml(udp_base + ".nmap"))
+        svc_ports = _merge_ports(svc_ports, parse_nmap_xml(udp_base + ".xml"))
 
     return svc_ports
 
@@ -77,7 +83,7 @@ def _timing_flag(timing: str) -> str:
 
 def _discovered_ports(base: str, result: RunResult) -> set[int]:
     """Ports from the full scan: parse XML if present, else scrape stdout."""
-    xml_path = base + ".nmap"
+    xml_path = base + ".xml"
     if os.path.exists(xml_path):
         found = {p.port for p in parse_nmap_xml(xml_path)}
         if found:

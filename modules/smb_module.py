@@ -23,7 +23,8 @@ class SmbModule:
         save_output(ctx.scans_dir, "enum4linux.txt", r.output)
 
         r = runner.run("smb-smbclient-list",
-                       ["smbclient", "-N", "-L", f"//{target}", "-m", "SMB2"],
+                       ["smbclient", "-N", "-L", f"//{target}",
+                        "-p", str(port.port), "-m", "SMB2"],
                        stdin_data="", timeout=60)
         save_output(ctx.scans_dir, "smbclient_list.txt", r.output)
 
@@ -41,9 +42,11 @@ class SmbModule:
                         "smb-security-mode,smb2-security-mode,smb2-capabilities",
                         "-Pn", "-n", target], timeout=300)
         save_output(ctx.scans_dir, "smb_nmap_scripts.txt", r.output)
-        if "signing: enabled" not in r.stdout.lower() and "message_signing: disabled" in r.stdout.lower():
-            out.append(note(self.name, port, "smb-signing-disabled",
-                            "SMB signing is not required", "notable"))
+        lower = r.stdout.lower()
+        if ("message signing disabled" in lower
+                or "message signing enabled but not required" in lower):
+            out.append(note(self.name, port, "smb-signing-not-required",
+                            "SMB signing is disabled or not required", "notable"))
         return out
 
 

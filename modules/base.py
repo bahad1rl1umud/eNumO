@@ -6,7 +6,7 @@ import socket
 from core.models import Note, PortInfo
 from core.output import safe_name, save_output  # re-exported for modules
 
-__all__ = ["save_output", "safe_name", "note", "service_names", "banner_grab"]
+__all__ = ["banner_grab", "note", "safe_name", "save_output"]
 
 
 def note(
@@ -19,13 +19,6 @@ def note(
         detail=detail,
         severity=severity,
     )
-
-
-def service_names(port: PortInfo) -> set[str]:
-    """Normalize the set of names a port may be matched against."""
-    s = {port.service.lower(), port.product.lower(), port.version.lower()}
-    s.discard("")
-    return s
 
 
 def banner_grab(

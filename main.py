@@ -16,7 +16,7 @@ from core.nmap import run_phase1
 from core.reporter import write_summary_md
 from core.runner import CommandRunner
 from core.searchsploit import run_phase3
-from core.tools import check_tools
+from core.tools import missing_tools
 from core.ui import ProgressUI
 
 log = logging.getLogger("enumr8")
@@ -58,7 +58,8 @@ def load_targets(args) -> list[str]:
     if args.target:
         targets.append(args.target.strip())
     if args.target_file:
-        with open(args.target_file, encoding="utf-8") as fh:
+        # utf-8-sig: strips the BOM written by Windows PowerShell / Notepad
+        with open(args.target_file, encoding="utf-8-sig") as fh:
             targets += [
                 line.strip() for line in fh
                 if line.strip() and not line.lstrip().startswith("#")
@@ -95,7 +96,10 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(message)s",
     )
 
-    targets = load_targets(args)
+    try:
+        targets = load_targets(args)
+    except OSError as exc:
+        ap.error(f"cannot read target file: {exc}")
     if not targets:
         ap.error("provide at least one target: -t or -f")
 
@@ -106,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             print("Aborted.")
             return 0
 
-    missing = [t for t, ok in check_tools().items() if not ok]
+    missing = missing_tools()
     if missing:
         print(f"[!] Missing tools: {', '.join(missing)} — continuing anyway.")
 
@@ -117,19 +121,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[*] Active modules: {', '.join(m.name for m in modules)}")
 
     exit_code = 0
+    multi = len(targets) > 1
     with ProgressUI(enabled=not args.no_progress) as ui:
         try:
             for target in targets:
-                exit_code |= _scan_target(target, args, modules, ui)
+                exit_code |= _scan_target(target, args, modules, ui, multi=multi)
         except KeyboardInterrupt:
             ui.log("\nCtrl+C — exiting (current target's results are already saved).")
             exit_code = 1
     return exit_code
 
 
-def _scan_target(target: str, args, modules, ui: ProgressUI) -> int:
-    safe = target.replace("/", "_").replace(":", "_").replace("\\", "_")
-    out_dir = args.output_dir or os.path.join("results", safe)
+def _scan_target(
+    target: str, args, modules, ui: ProgressUI, multi: bool = False
+) -> int:
+    out_dir = _output_dir_for(target, args.output_dir, multi)
     scans_dir = os.path.join(out_dir, "scans")
     os.makedirs(scans_dir, exist_ok=True)
 
@@ -160,7 +166,7 @@ def _scan_target(target: str, args, modules, ui: ProgressUI) -> int:
                 scans_dir=scans_dir,
                 wordlist=args.wordlist,
                 timing=args.timing,
-                hostname=None if _is_ip(target) else target,
+                hostname=target if _is_hostname(target) else None,
                 verbose=args.verbose,
             )
             pairs = select_modules(modules, findings.open_ports)
@@ -240,6 +246,38 @@ def _is_ip(t: str) -> bool:
         return True
     except ValueError:
         return False
+
+
+def _is_hostname(t: str) -> bool:
+    """True for a single hostname (not an IP address or a CIDR range)."""
+    return not _is_ip(t) and "/" not in t
+
+
+_RESERVED_WIN_NAMES = {
+    "con", "prn", "aux", "nul",
+    *(f"com{i}" for i in range(1, 10)),
+    *(f"lpt{i}" for i in range(1, 10)),
+}
+
+
+def _target_slug(target: str) -> str:
+    """Filesystem-safe per-target folder name (works on Windows and POSIX)."""
+    safe = "".join(
+        ch if (ch.isascii() and ch.isalnum()) or ch in "._-" else "_"
+        for ch in target
+    ).strip(".")
+    if not safe:
+        return "target"
+    if safe.split(".")[0].lower() in _RESERVED_WIN_NAMES:
+        safe = "_" + safe
+    return safe
+
+
+def _output_dir_for(target: str, output_dir: str | None, multi: bool) -> str:
+    """Per-target output folder: results/<target> or <output_dir>[/<target>]."""
+    if output_dir:
+        return os.path.join(output_dir, _target_slug(target)) if multi else output_dir
+    return os.path.join("results", _target_slug(target))
 
 
 if __name__ == "__main__":

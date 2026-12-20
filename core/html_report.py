@@ -242,7 +242,7 @@ def build_html(findings: TargetFindings) -> str:
     )
     return (
         "<!DOCTYPE html>\n"
-        '<html lang="az">\n<head>\n'
+        '<html lang="en">\n<head>\n'
         '<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>enumr8 — {_e(findings.target)}</title>\n"

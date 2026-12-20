@@ -11,7 +11,7 @@ from modules.base import note, save_output
 _TLS_PORTS = {443, 8443, 9443}
 _TLS_SERVICES = {"https", "ssl/http", "http-ssl"}
 _HTTP_PORTS = {80, 8000, 8008, 8080, 8081, 8888, 9000}
-_HTTP_SERVICES = {"http", "http-alt", "http-proxy", "http-alt"}
+_HTTP_SERVICES = {"http", "http-alt", "http-proxy"}
 
 _BUILTIN_WORDS = """admin
 login
@@ -75,8 +75,8 @@ class HttpModule:
             out.append(note(self.name, port, "headers",
                             " | ".join(x for x in (status, f"title: {title}" if title else "") if x)))
 
-        if ctx.hostname and ctx.hostname != target:
-            out.extend(self._vhost_fuzz(runner, port, ctx, target))
+        if ctx.hostname:
+            out.extend(self._vhost_fuzz(runner, port, ctx, base))
         return out
 
     # ------------------------------------------------------------------ helpers
@@ -136,11 +136,11 @@ class HttpModule:
                 results.append(f"{url} [{item.get('status')}] len={item.get('length')}")
         return results
 
-    def _vhost_fuzz(self, runner, port: PortInfo, ctx, target: str) -> list[Note]:
+    def _vhost_fuzz(self, runner, port: PortInfo, ctx, base: str) -> list[Note]:
         wl = self._wordlist(ctx)
         r = runner.run(
             "http-vhost-fuzz",
-            ["ffuf", "-u", f"http://{target}/", "-w", wl,
+            ["ffuf", "-u", f"{base}/", "-w", wl,
              "-H", f"Host: FUZZ.{ctx.hostname}",
              "-mc", "200,301,302,401,403", "-t", "40", "-timeout", "10", "-s"],
             timeout=600,

@@ -38,6 +38,8 @@ class LdapModule:
         script = _NMAP_SCRIPTS.get(port.service, "")
         if not script and port.port == 3389:
             script = "rdp-enum-encryption,rdp-ntlm-info"
+        elif not script and port.port in (5985, 5986):
+            script = "http-title"  # WinRM HTTP endpoints expose a title/banner
         if script:
             r = runner.run(f"ldap-nmap-scripts-{port.port}",
                            ["nmap", "-p", str(port.port), "--script", script,

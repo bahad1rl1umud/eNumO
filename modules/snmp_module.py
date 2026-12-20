@@ -19,7 +19,7 @@ class SnmpModule:
         runner = ctx.runner
         out: list[Note] = []
 
-        for community in _COMMUNITIES[:2]:
+        for community in _COMMUNITIES:
             r = runner.run(f"snmp-walk-{community}",
                            ["snmpwalk", "-v", "2c", "-c", community,
                             "-t", "5", "-r", "1", target], timeout=120)
