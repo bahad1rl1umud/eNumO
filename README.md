@@ -1,5 +1,8 @@
 # enumr8
 
+[![CI](https://github.com/bahad1rl1umud/enumr8/actions/workflows/ci.yml/badge.svg)](https://github.com/bahad1rl1umud/enumr8/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Yalnız **enumerasiya** edən CLI aləti (authorized pentest üçün): nmap,
 whatweb/ffuf, enum4linux-ng, smbmap, searchsploit və s. üçün wrapper.
 Exploit yoxdur — yalnız kəşf, raw çıxış və hesabat.
@@ -100,9 +103,12 @@ MODULE = XModule()
 ## Testlər
 
 ```bash
-pytest tests/            # pytest varsa
+pytest tests/              # pytest varsa (requirements.txt-dən quraşdırılır)
 python tests/run_tests.py  # stdlib-only runner (pytest lazım deyil)
 ```
+
+CI (`.github/workflows/ci.yml`) hər push və PR-da Ubuntu + Windows üzərində
+Python 3.12 və 3.13 ilə `pytest` işlədir.
 
 ## Dizayn qərarları
 
@@ -132,3 +138,14 @@ python tests/run_tests.py  # stdlib-only runner (pytest lazım deyil)
 
 Çox-hədəfli indeks səhifəsi, `--resume` (kəsilmiş scan-ı davam etdirmə),
 CIDR split, TLS/ModSecurity yoxlamaları, nmap NSE template-ləri.
+
+## Lisenziya
+
+MIT — ətraflı: [LICENSE](LICENSE).
+
+## Hüquqi xəbərdarlıq
+
+Bu alət yalnız **icazə verilmiş** sistemlərdə və ya öz laboratoriyanda istifadə
+üçün nəzərdə tutulub. İcazəsiz skan və ya enumerasiya bir çox yurisdiksiyada
+qanunsuzdur. Alətdən istifadəyə görə bütün məsuliyyət istifadəçinin üzərindədir;
+müəllif heç bir məsuliyyət daşımır.
