@@ -1,6 +1,6 @@
-# enumr8
+# eNumO
 
-[![CI](https://github.com/bahad1rl1umud/enumr8/actions/workflows/ci.yml/badge.svg)](https://github.com/bahad1rl1umud/enumr8/actions/workflows/ci.yml)
+[![CI](https://github.com/bahad1rl1umud/eNumO/actions/workflows/ci.yml/badge.svg)](https://github.com/bahad1rl1umud/eNumO/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 An enumeration-only CLI tool (for authorized pentesting) that wraps nmap,
@@ -35,8 +35,8 @@ discovery, raw output capture and reporting only.
 ## Installation
 
 ```bash
-git clone https://github.com/bahad1rl1umud/enumr8.git
-cd enumr8
+git clone https://github.com/bahad1rl1umud/eNumO.git
+cd eNumO
 
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -61,7 +61,7 @@ python main.py -t 10.10.10.1 --yes --no-udp          # skip the UDP top-20 scan
 python main.py -t 10.10.10.1 --yes --no-progress     # no live panel
 ```
 
-Without `--yes`, enumr8 asks for confirmation that you are authorized to test
+Without `--yes`, eNumO asks for confirmation that you are authorized to test
 the target before running anything.
 
 ### CLI options

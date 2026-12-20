@@ -73,11 +73,11 @@ def test_runner_hooks_fire_on_missing_tool():
             on_start=lambda mod, cmd: events.append(("start", mod, cmd)),
             on_finish=lambda mod, cmd, res: events.append(("finish", mod, res.exit_code)),
         )
-        res = runner.run("test-mod", ["definitely-not-a-real-tool-enumr8", "x"])
+        res = runner.run("test-mod", ["definitely-not-a-real-tool-eNumO", "x"])
         assert res.exit_code == 127
         assert events[0][0] == "start" and events[0][1] == "test-mod"
         assert events[1][0] == "finish" and events[1][1] == "test-mod"
-        assert "definitely-not-a-real-tool-enumr8" in events[0][2]
+        assert "definitely-not-a-real-tool-eNumO" in events[0][2]
 
 
 def test_runner_hook_exception_does_not_break_run():
@@ -86,7 +86,7 @@ def test_runner_hook_exception_does_not_break_run():
 
     with tempfile.TemporaryDirectory() as d:
         runner = CommandRunner(d + "/commands.log", on_start=boom, on_finish=boom)
-        res = runner.run("m", ["definitely-not-a-real-tool-enumr8"])
+        res = runner.run("m", ["definitely-not-a-real-tool-eNumO"])
         assert res.exit_code == 127
 
 
@@ -100,6 +100,6 @@ def test_ui_with_fake_runner_ok():
             on_start=lambda mod, cmd: ui.set_status(f"{mod}: {cmd}"),
         )
         ui.begin_pairs(1)
-        runner.run("x", ["definitely-not-a-real-tool-enumr8"])
+        runner.run("x", ["definitely-not-a-real-tool-eNumO"])
         ui.advance()
         ui.finish_pairs()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""enumr8 — authorized pentest enumeration automation (enumeration only)."""
+"""eNumO — authorized pentest enumeration automation (enumeration only)."""
 from __future__ import annotations
 
 import argparse
@@ -19,7 +19,7 @@ from core.searchsploit import run_phase3
 from core.tools import missing_tools
 from core.ui import ProgressUI
 
-log = logging.getLogger("enumr8")
+log = logging.getLogger("eNumO")
 
 
 def _setup_console() -> None:

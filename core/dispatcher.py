@@ -10,7 +10,7 @@ from typing import Protocol, runtime_checkable
 
 from core.models import Note, PortInfo
 
-log = logging.getLogger("enumr8.dispatcher")
+log = logging.getLogger("eNumO.dispatcher")
 
 
 @runtime_checkable

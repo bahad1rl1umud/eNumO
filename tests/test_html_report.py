@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 import tempfile
 
-import main as enumr8_main
+import main as enumo_main
 from core.html_report import build_html, write_report_html
 from core.models import CommandRecord, Note, PortInfo, TargetFindings
 
@@ -34,7 +34,7 @@ def _sample() -> TargetFindings:
 def test_html_contains_sections_and_data():
     html = build_html(_sample())
     assert html.startswith("<!DOCTYPE html>")
-    assert "<title>enumr8 — 10.10.10.1</title>" in html
+    assert "<title>eNumO — 10.10.10.1</title>" in html
     assert "<td><code>80</code></td><td>tcp</td>" in html
     assert "nginx 1.18.0" in html
     assert "<code>445</code>" in html
@@ -124,7 +124,7 @@ def test_persist_writes_all_artifacts():
         ]
 
     with tempfile.TemporaryDirectory() as d:
-        summary, html_path = enumr8_main._persist(_sample(), FakeRunner(), d)
+        summary, html_path = enumo_main._persist(_sample(), FakeRunner(), d)
         names = sorted(os.listdir(d))
         assert names == ["findings.json", "report.html", "summary.md"]
         assert summary == os.path.join(d, "summary.md")

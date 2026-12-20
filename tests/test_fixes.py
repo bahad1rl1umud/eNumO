@@ -6,7 +6,7 @@ import io
 import os
 import tempfile
 
-import main as enumr8_main
+import main as enumo_main
 from core.dispatcher import ModuleContext
 from core.html_report import build_html
 from core.models import PortInfo, TargetFindings
@@ -293,22 +293,22 @@ def test_tool_check_covers_every_module_tool():
 # -- main.py: target helpers and friendly CLI errors ------------------------
 
 def test_output_dir_helpers():
-    assert enumr8_main._target_slug("10.10.10.1") == "10.10.10.1"
-    assert enumr8_main._target_slug("10.0.0.0/24") == "10.0.0.0_24"
-    assert "/" not in enumr8_main._target_slug("bad:name/with*chars?")
-    assert enumr8_main._target_slug("con") == "_con"
-    assert enumr8_main._output_dir_for("10.0.0.1", None, False) == os.path.join(
+    assert enumo_main._target_slug("10.10.10.1") == "10.10.10.1"
+    assert enumo_main._target_slug("10.0.0.0/24") == "10.0.0.0_24"
+    assert "/" not in enumo_main._target_slug("bad:name/with*chars?")
+    assert enumo_main._target_slug("con") == "_con"
+    assert enumo_main._output_dir_for("10.0.0.1", None, False) == os.path.join(
         "results", "10.0.0.1")
-    assert enumr8_main._output_dir_for("10.0.0.1", "out", False) == "out"
-    assert enumr8_main._output_dir_for("10.0.0.1", "out", True) == os.path.join(
+    assert enumo_main._output_dir_for("10.0.0.1", "out", False) == "out"
+    assert enumo_main._output_dir_for("10.0.0.1", "out", True) == os.path.join(
         "out", "10.0.0.1")
 
 
 def test_is_hostname_separates_ips_and_cidr():
-    assert enumr8_main._is_hostname("example.com")
-    assert not enumr8_main._is_hostname("10.0.0.1")
-    assert not enumr8_main._is_hostname("10.0.0.0/24")
-    assert not enumr8_main._is_hostname("::1")
+    assert enumo_main._is_hostname("example.com")
+    assert not enumo_main._is_hostname("10.0.0.1")
+    assert not enumo_main._is_hostname("10.0.0.0/24")
+    assert not enumo_main._is_hostname("::1")
 
 
 def test_target_file_with_utf8_bom_is_parsed_cleanly():
@@ -321,17 +321,17 @@ def test_target_file_with_utf8_bom_is_parsed_cleanly():
             fh.write("# comment line\n10.0.0.1\n\n10.0.0.1\n10.0.0.2\n")
         args = Args()
         args.target_file = path
-        assert enumr8_main.load_targets(args) == ["10.0.0.1", "10.0.0.2"]
+        assert enumo_main.load_targets(args) == ["10.0.0.1", "10.0.0.2"]
 
 
 def test_missing_target_file_exits_with_usage_error():
     missing = os.path.join(tempfile.gettempdir(),
-                           "enumr8-targets-that-do-not-exist-12345.txt")
+                           "eNumO-targets-that-do-not-exist-12345.txt")
     err = io.StringIO()
     out = io.StringIO()
     with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
         try:
-            enumr8_main.main(["-f", missing, "--yes"])
+            enumo_main.main(["-f", missing, "--yes"])
         except SystemExit as exc:
             assert exc.code == 2
         else:

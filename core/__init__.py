@@ -1,1 +1,1 @@
-"""enumr8 core package."""
+"""eNumO core package."""

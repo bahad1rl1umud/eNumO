@@ -24,7 +24,7 @@ try:  # rich is optional at runtime
 except ImportError:  # pragma: no cover - exercised only when rich is absent
     _RICH_AVAILABLE = False
 
-log = logging.getLogger("enumr8.ui")
+log = logging.getLogger("eNumO.ui")
 _MAX_STATUS = 100
 
 
@@ -73,7 +73,7 @@ class ProgressUI:
                 refresh_per_second=8,
             )
             self._progress.start()
-            self._main_task = self._progress.add_task("enumr8", total=None)
+            self._main_task = self._progress.add_task("eNumO", total=None)
             self._pairs_task = self._progress.add_task(
                 "Phase 2", total=0, visible=False
             )

@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 from core.models import CommandRecord
 
-log = logging.getLogger("enumr8.runner")
+log = logging.getLogger("eNumO.runner")
 
 
 @dataclass

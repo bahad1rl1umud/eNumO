@@ -1,7 +1,7 @@
-# Python dependencies for enumr8 (all optional at runtime — the tool falls back
+# Python dependencies for eNumO (all optional at runtime — the tool falls back
 # to a plain-text UI if `rich` is missing; the external CLI tools are separate).
 
-# Live progress panel (`rich`); without it enumr8 prints plain status lines.
+# Live progress panel (`rich`); without it eNumO prints plain status lines.
 rich>=13.0
 
 # Test runner for `pytest tests/`; `python tests/run_tests.py` needs no packages.

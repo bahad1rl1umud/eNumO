@@ -1,4 +1,4 @@
-"""Data models shared across enumr8."""
+"""Data models shared across eNumO."""
 from __future__ import annotations
 
 import json
